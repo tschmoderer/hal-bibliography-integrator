@@ -36,36 +36,45 @@ export async function get_artdata(articleData, config, debug = false) {
         }
     };
 
-    try {
-        var journal_issn = articleData["journalIssn_s"];
-        if (typeof journal_issn === 'undefined') {
-            journal_issn = articleData["journalEissn_s"];
-        }
-        const tmp1 = await fetchJournalData(journal_issn, config, debug);
-        res["scopus"]["success"] = true;
-        res["scopus"]["score"] = tmp1["score"];
-        res["scopus"]["url"] = tmp1["url"];
-
-        try {
-            const tmp2 = await fetchJournalQuartile(articleData["journalTitle_s"], config, debug);
-
-            res["scimago"]["success"] = true;
-            res["scimago"]["categories"] = tmp2["Categories"];
-            res["scimago"]["sjr"] = tmp2["SJR"];
-            res["scimago"]["hindex"] = tmp2["H index"];
-            res["scimago"]["url"] = tmp2["Sourceid"];
-        } catch (error) {
-            console.log(error);
-        }
-
-        const tmp3 = await fetchArticleData(articleData["doiId_s"], config, debug);
-        res["semantic"]["success"] = true;
-        res["semantic"]["citations"] = tmp3["nb"];
-        res["semantic"]["url"] = tmp3["src"];
-
-        return res;
-    } catch (error) {
-        console.error(error);
-        throw error;
+    var journal_issn = articleData["journalIssn_s"];
+    if (typeof journal_issn === 'undefined') {
+        journal_issn = articleData["journalEissn_s"];
     }
+
+    // The three sources are independent: query them in parallel and keep
+    // whatever succeeds, so that a Scopus failure (missing ISSN, unknown
+    // journal, quota...) no longer hides the Semantic Scholar citations.
+    const [scopus, scimago, semantic] = await Promise.allSettled([
+        fetchJournalData(journal_issn, config, debug),
+        fetchJournalQuartile(articleData["journalTitle_s"], config, debug),
+        fetchArticleData(articleData["doiId_s"], config, debug),
+    ]);
+
+    if (scopus.status === "fulfilled") {
+        res["scopus"]["success"] = true;
+        res["scopus"]["score"] = scopus.value["score"];
+        res["scopus"]["url"] = scopus.value["url"];
+    } else {
+        console.warn("HBI ARTSCORE PLUGIN: Scopus data unavailable for", articleData["halId_s"], scopus.reason);
+    }
+
+    if (scimago.status === "fulfilled") {
+        res["scimago"]["success"] = true;
+        res["scimago"]["categories"] = scimago.value["Categories"];
+        res["scimago"]["sjr"] = scimago.value["SJR"];
+        res["scimago"]["hindex"] = scimago.value["H index"];
+        res["scimago"]["url"] = scimago.value["Sourceid"];
+    } else if (debug) {
+        console.warn("HBI ARTSCORE PLUGIN: Scimago data unavailable for", articleData["halId_s"], scimago.reason);
+    }
+
+    if (semantic.status === "fulfilled") {
+        res["semantic"]["success"] = true;
+        res["semantic"]["citations"] = semantic.value["nb"];
+        res["semantic"]["url"] = semantic.value["src"];
+    } else {
+        console.warn("HBI ARTSCORE PLUGIN: Semantic Scholar data unavailable for", articleData["halId_s"], semantic.reason);
+    }
+
+    return res;
 }
