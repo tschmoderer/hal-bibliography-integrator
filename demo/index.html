@@ -9,7 +9,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>HAL Bibliography Integrator - Demo</title>
+    <title>HAL Bibliography Integrator - Demo - Arthur Gautheron</title>
 
     <!-- HAL BIBLIOGRAPHY INTEGRATOR DEPENDENCIES -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
@@ -54,11 +54,11 @@
 
     <main>
         <!-- MAIN SECTION TO DISPLAY HBI RESULTS -->
-        <h2>Keyword cloud of Timothée Schmoderer</h2>
+        <h2>Keyword cloud of Arthur Gautheron</h2>
         <div id="hbi-plugin-wordcloud"></div>
-        <h2>Publications of Timothée Schmoderer</h2>
+        <h2>Publications of Arthur Gautheron</h2>
         <div id="hal-bibliography-integrator"></div>
-        <h2>Statistics of Timothée Schmoderer</h2>
+        <h2>Statistics of Arthur Gautheron</h2>
         <div id="hbi-plugin-charts"></div>
     </main>
 
@@ -69,14 +69,14 @@
     <!-- HBI DEMO CONFIGURATION -->
     <script type="text/javascript">
         const hal_bibliography_integrator_conf = {
-            "id": "timothee-schmoderer", // enter HAL identifier
+            "id": "arthur-gautheron", // enter HAL identifier
             // Configure documents to fetch
             "typeList": [
-                "THESE",
                 "ART",
-                "PROCEEDINGS",
+                "COMM",
+                "POSTER",
                 "UNDEFINED",
-                "COMM"
+                "THESE"
             ],
             "doit": true, // trigger
             "debug": false, // enable logs
@@ -85,10 +85,7 @@
             "plugins": {
                 // article score plugin configuration 
                 "artscore": {
-                    "scimago": {
-                        "Systems & Control Letters": "Systems and Control Letters",
-                        "ESAIM: Control, Optimisation and Calculus of Variations": "ESAIM - Control, Optimisation and Calculus of Variations",
-                    },
+                    "scimago": {}, // optional: "HAL title": "Scimago title"
                     "semantic": {},
                     "scopus": {
                         "apiKey": "ba28b7b16741bdbc327b34c7b8a8ee24",
