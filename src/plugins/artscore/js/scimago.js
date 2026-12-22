@@ -1,4 +1,4 @@
-import artscore_data from '../data/scimagojr.json' assert { type: 'json' };
+import artscore_data from '../data/scimagojr.json';
 
 /* "0007-9235" -> "00079235"; anything that is not an ISSN -> "" */
 export function normalizeIssn(issn) {

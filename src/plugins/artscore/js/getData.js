@@ -1,7 +1,7 @@
 import { fetchJournalData } from "./scopus";
 import { fetchArticleData } from "./semantic";
 import { fetchJournalQuartile } from "./scimago";
-import artscore_data from '../data/scimagojr.json' assert { type: 'json' };
+import artscore_data from '../data/scimagojr.json';
 
 /*
 - Call the different API to get data about article 
