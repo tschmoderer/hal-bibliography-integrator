@@ -9,7 +9,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>HAL Bibliography Integrator - Demo - Arthur Gautheron</title>
+    <title>HAL Bibliography Integrator - Demo</title>
 
     <!-- HAL BIBLIOGRAPHY INTEGRATOR DEPENDENCIES -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
@@ -50,15 +50,26 @@
 <body>
     <header>
         <h1>HAL Bibliography Integrator - Demo</h1>
+        <!-- Reloads the page with ?idhal=..., so that the result can be shared -->
+        <form id="demo-form" method="get">
+            <label for="idhal">Try it with your own
+                <a href="https://doc.archives-ouvertes.fr/identifiant-auteur-idhal-cv/" target="_blank">idHAL</a></label>
+            <div class="demo-form-row">
+                <input type="text" id="idhal" name="idhal" placeholder="firstname-lastname" required
+                    autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
+                <button type="submit">Show</button>
+            </div>
+        </form>
+        <p id="demo-message" role="status" hidden></p>
     </header>
 
-    <main>
+    <main id="demo-results">
         <!-- MAIN SECTION TO DISPLAY HBI RESULTS -->
-        <h2>Keyword cloud of Arthur Gautheron</h2>
+        <h2>Keyword cloud of <span class="demo-name"></span></h2>
         <div id="hbi-plugin-wordcloud"></div>
-        <h2>Publications of Arthur Gautheron</h2>
+        <h2>Publications of <span class="demo-name"></span></h2>
         <div id="hal-bibliography-integrator"></div>
-        <h2>Statistics of Arthur Gautheron</h2>
+        <h2>Statistics of <span class="demo-name"></span></h2>
         <div id="hbi-plugin-charts"></div>
     </main>
 
@@ -68,15 +79,28 @@
 
     <!-- HBI DEMO CONFIGURATION -->
     <script type="text/javascript">
+        // The demo reads the idHAL from the URL (?idhal=...). On your own site, just write "id": "your-idhal".
+        const default_profile = { id: "arthur-gautheron", name: "Arthur Gautheron" };
+        // Also accept a pasted profile link such as https://cv.hal.science/firstname-lastname
+        const requested_id = (new URLSearchParams(window.location.search).get("idhal") ?? "")
+            .trim().toLowerCase().replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop();
+        const demo_id = requested_id || default_profile.id;
+
         const hal_bibliography_integrator_conf = {
-            "id": "arthur-gautheron", // enter HAL identifier
+            "id": demo_id, // enter HAL identifier
             // Configure documents to fetch
             "typeList": [
                 "ART",
                 "COMM",
                 "POSTER",
+                "PROCEEDINGS",
+                "OUV",
+                "COUV",
                 "UNDEFINED",
-                "THESE"
+                "THESE",
+                "PATENT",
+                "SOFTWARE",
+                "LECTURE"
             ],
             "doit": true, // trigger
             "debug": false, // enable logs
@@ -123,17 +147,51 @@
         import { hbi_plugin_artscore_start } from '../src/plugins/artscore/js/main.js'
         import { hbi_plugin_charts_start } from '../src/plugins/charts/js/main.js'
 
-        // HBI MAIN MODULE
-        hbi_start(hal_bibliography_integrator_conf);
+        import { globalHBIData } from '../src/js/hbi_common.js'
 
-        // HBI WORDCLOUD PLUGIN
-        hbi_plugin_wordcloud_start(hal_bibliography_integrator_conf);
+        // DEMO ONLY: form, titles and messages
+        const demo_results = document.getElementById("demo-results");
+        const demo_message = document.getElementById("demo-message");
 
-        // HBI ARTSCORE PLUGIN
-        hbi_plugin_artscore_start(hal_bibliography_integrator_conf);
+        function demo_show_message(text) {
+            demo_results.hidden = true;
+            demo_message.textContent = text;
+            demo_message.hidden = false;
+        }
 
-        // HBI CHARTS PLUGIN
-        hbi_plugin_charts_start(hal_bibliography_integrator_conf);
+        document.getElementById("idhal").value = demo_id;
+        document.querySelectorAll(".demo-name").forEach((span) => {
+            span.textContent = demo_id === default_profile.id ? default_profile.name : demo_id;
+        });
+
+        document.addEventListener("hbiMainDone", () => {
+            const lists = Object.entries(globalHBIData);
+            if (lists.length === 0) {
+                demo_show_message("HAL could not be reached. Please try again later.");
+            } else if (lists.every(([, publications]) => publications.length === 0)) {
+                demo_show_message(`No publication found on HAL for "${demo_id}". Check the idHAL: it is the last part of your profile address, https://cv.hal.science/your-idhal.`);
+            }
+            // Hide the document types this researcher does not have
+            for (const [type, publications] of lists) {
+                document.getElementById(`hbi-${type}`).hidden = publications.length === 0;
+            }
+        });
+
+        if (/^[\p{L}\d._-]+$/u.test(demo_id)) {
+            // HBI MAIN MODULE
+            hbi_start(hal_bibliography_integrator_conf);
+
+            // HBI WORDCLOUD PLUGIN
+            hbi_plugin_wordcloud_start(hal_bibliography_integrator_conf);
+
+            // HBI ARTSCORE PLUGIN
+            hbi_plugin_artscore_start(hal_bibliography_integrator_conf);
+
+            // HBI CHARTS PLUGIN
+            hbi_plugin_charts_start(hal_bibliography_integrator_conf);
+        } else {
+            demo_show_message("This is not a valid idHAL. It looks like firstname-lastname.");
+        }
     </script>
 </body>
 

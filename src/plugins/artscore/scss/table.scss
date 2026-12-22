@@ -29,24 +29,3 @@
         padding-left: 1rem;
     }
 }
-
-
-@media (max-width: $medium-screen-width) {
-    .artscore-container {
-        //padding: 0 !important;
-        font-size: 0.75em;
-        padding-left: 1rem;
-    }
-}
-
-@media (max-width: $small-screen-width) {
-    .artscore-citations i {
-        padding: 0 !important;
-        font-size: 1em;
-    }
-
-    .artscore-citations {
-        font-size: 5cqh;
-    }
-
-}
