@@ -14,6 +14,7 @@ export function hbi_plugin_charts_render_metrics(data) {
 
     var typeSummaryTab = [];
     for (var t in data.statistics.types) {
+        if (data.statistics.types[t] === 0) continue;
         typeSummaryTab.push(data.statistics.types[t] + "\u00a0" + (hbi_helpers[t].label_en || t));
     }
     var typeSummary = typeSummaryTab.join(" · ");

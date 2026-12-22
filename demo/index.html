@@ -59,6 +59,32 @@
                     autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
                 <button type="submit">Show</button>
             </div>
+
+            <!-- No name attribute: the key must not end up in the page address -->
+            <div class="demo-label-row">
+                <label for="scopus-key">Scopus API key (optional)</label>
+                <button type="button" id="scopus-info-btn" aria-label="How to get a Scopus API key"
+                    aria-expanded="false" aria-controls="scopus-info">i</button>
+            </div>
+            <div id="scopus-info" hidden>
+                <p>Without a key, the journal impact comes from OpenAlex (Cites/doc). With a key, the demo shows the
+                    Scopus CiteScore instead.</p>
+                <ol>
+                    <li>Open the <a href="https://dev.elsevier.com/" target="_blank" rel="noopener">Elsevier Developer
+                            Portal</a> and choose "I want an API Key".</li>
+                    <li>Sign in, or create a free account with your institutional email.</li>
+                    <li>Choose "Create API Key", enter a label and your website, then read and accept the terms.</li>
+                    <li>Copy the key, paste it here and press Show.</li>
+                </ol>
+                <p>If CiteScore does not appear, Scopus refused the request: try from your institution's network, because
+                    access often depends on it.</p>
+                <p>The key stays in this browser tab, is sent only to Elsevier and is never added to the page address.
+                    Clear the field and press Show to remove it.</p>
+            </div>
+            <div class="demo-form-row">
+                <input type="password" id="scopus-key" placeholder="Paste your key" autocomplete="off"
+                    autocapitalize="none" autocorrect="off" spellcheck="false">
+            </div>
         </form>
         <p id="demo-message" role="status" hidden></p>
     </header>
@@ -86,6 +112,12 @@
             .trim().toLowerCase().replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop();
         const demo_id = requested_id || default_profile.id;
 
+        // Optional Scopus key typed by the visitor, kept in this tab only
+        let demo_scopus_key = "";
+        try {
+            demo_scopus_key = sessionStorage.getItem("demo-scopus-key") ?? "";
+        } catch (e) { /* storage disabled: the demo runs without key */ }
+
         const hal_bibliography_integrator_conf = {
             "id": demo_id, // enter HAL identifier
             // Configure documents to fetch
@@ -110,9 +142,9 @@
                 // article score plugin configuration 
                 "artscore": {
                     "scimago": {}, // optional: "HAL title": "Scimago title"
-                    "semantic": {},
+                    "source": demo_scopus_key ? "scopus" : "openalex", // journal impact: "openalex" (default, no key) or "scopus"
                     "scopus": {
-                        "apiKey": "ba28b7b16741bdbc327b34c7b8a8ee24",
+                        "apiKey": demo_scopus_key, // only needed when "source" is "scopus"
                     },
                     "doit": true,
                     "debug": false,
@@ -160,6 +192,23 @@
         }
 
         document.getElementById("idhal").value = demo_id;
+
+        const scopus_input = document.getElementById("scopus-key");
+        scopus_input.value = demo_scopus_key;
+        document.getElementById("demo-form").addEventListener("submit", () => {
+            try {
+                sessionStorage.setItem("demo-scopus-key", scopus_input.value.trim());
+            } catch (e) {
+                console.warn("The Scopus key cannot be kept: browser storage is disabled.");
+            }
+        });
+
+        const scopus_info = document.getElementById("scopus-info");
+        const scopus_info_btn = document.getElementById("scopus-info-btn");
+        scopus_info_btn.addEventListener("click", () => {
+            scopus_info.hidden = !scopus_info.hidden;
+            scopus_info_btn.setAttribute("aria-expanded", String(!scopus_info.hidden));
+        });
         document.querySelectorAll(".demo-name").forEach((span) => {
             span.textContent = demo_id === default_profile.id ? default_profile.name : demo_id;
         });
