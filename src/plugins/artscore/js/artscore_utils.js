@@ -17,7 +17,7 @@ export function validate_hbi_artscore_config(hbi_config) {
         throw new Error("'artscore' key in hbi_config['plugins'] is not defined");
     }
 
-    // Source of the citations and of the journal impact: "openalex" (default) or "scopus"
+    // Source of the journal impact: "openalex" (default) or "scopus" (CiteScore, requires a key)
     const artscore = hbi_config["plugins"]["artscore"];
     artscore["source"] = artscore["source"] ?? "openalex";
     if (!["openalex", "scopus"].includes(artscore["source"])) {

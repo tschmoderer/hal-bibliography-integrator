@@ -77,6 +77,42 @@ footer {
     }
 }
 
+.demo-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 1rem;
+}
+
+/* 44px touch target around a small round icon */
+#scopus-info-btn {
+    width: 44px;
+    height: 44px;
+    margin: -10px 0;
+    padding: 0;
+    border: none;
+    background: radial-gradient(circle, #0b57d0 11px, transparent 12px);
+    color: white;
+    font: italic bold 1rem serif;
+    cursor: pointer;
+}
+
+#scopus-info {
+    margin-top: 0.75rem;
+    padding: 0.25rem 1rem;
+    border: 1px solid #767676;
+    border-radius: 5px;
+    background-color: white;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: left;
+
+    ol {
+        padding-left: 1.25rem;
+    }
+}
+
 #demo-message {
     max-width: 40rem;
     margin: 1rem auto;

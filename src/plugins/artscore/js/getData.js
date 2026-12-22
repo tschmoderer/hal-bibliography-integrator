@@ -8,18 +8,16 @@ import artscore_data from '../data/scimagojr.json';
 async function get_citations(articleData, config, debug) {
     const doi = articleData["doiId_s"];
 
-    if (config["source"] === "openalex") {
-        try {
-            const work = await fetchOpenAlexWork(doi);
-            if (typeof work["cited_by_count"] !== "number") {
-                throw new Error(`No citation count returned for DOI ${doi}`);
-            }
-            return { "nb": work["cited_by_count"], "url": work["id"], "source": "OpenAlex" };
-        } catch (error) {
-            // DOI unknown to OpenAlex, network error...: try Semantic Scholar
-            if (debug) {
-                console.warn("HBI ARTSCORE PLUGIN: OpenAlex citations unavailable for", articleData["halId_s"], error);
-            }
+    try {
+        const work = await fetchOpenAlexWork(doi);
+        if (typeof work["cited_by_count"] !== "number") {
+            throw new Error(`No citation count returned for DOI ${doi}`);
+        }
+        return { "nb": work["cited_by_count"], "url": work["id"], "source": "OpenAlex" };
+    } catch (error) {
+        // DOI unknown to OpenAlex, network error...: try Semantic Scholar
+        if (debug) {
+            console.warn("HBI ARTSCORE PLUGIN: OpenAlex citations unavailable for", articleData["halId_s"], error);
         }
     }
 
@@ -32,8 +30,13 @@ async function get_journal_metric(articleData, config, debug) {
     const issns = [articleData["journalIssn_s"], articleData["journalEissn_s"]];
 
     if (config["source"] === "scopus") {
-        const journal = await fetchJournalData(issns[0] ?? issns[1], config, debug);
-        return { "label": "CiteScore", "title": "CiteScore (Scopus)", "score": journal["score"], "url": journal["url"] };
+        try {
+            const journal = await fetchJournalData(issns[0] ?? issns[1], config, debug);
+            return { "label": "CiteScore", "title": "CiteScore (Scopus)", "score": journal["score"], "url": journal["url"] };
+        } catch (error) {
+            // Key refused, quota exceeded, unknown journal...: the OpenAlex metric below has its own label
+            console.warn("HBI ARTSCORE PLUGIN: Scopus unavailable for", articleData["halId_s"], "- using OpenAlex");
+        }
     }
 
     const journal = await fetchOpenAlexSource(issns);
@@ -47,7 +50,7 @@ async function get_journal_metric(articleData, config, debug) {
 /*
 Gather the data displayed next to an article:
     - Citations: OpenAlex, then Semantic Scholar if OpenAlex does not know the DOI
-    - Journal impact: OpenAlex 2-year mean citedness (or Scopus CiteScore, see config["source"])
+    - Journal impact: OpenAlex 2-year mean citedness, or Scopus CiteScore if config["source"] is "scopus"
     - Quartile, SJR and h-index of the journal: Scimago
 */
 export async function get_artdata(articleData, config, debug = false) {

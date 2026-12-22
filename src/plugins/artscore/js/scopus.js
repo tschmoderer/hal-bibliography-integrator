@@ -51,7 +51,7 @@ export async function fetchJournalData(journalISSN, config, debug = false) {
     throw new Error("journalISSN is required");
   }
 
-  const url = `https://api.elsevier.com/content/serial/title/issn/${encodeURIComponent(journalISSN)}?apiKey=${apiKey}`;
+  const url = `https://api.elsevier.com/content/serial/title/issn/${encodeURIComponent(journalISSN)}?apiKey=${encodeURIComponent(apiKey)}`;
 
   try {
     const controller = new AbortController();
