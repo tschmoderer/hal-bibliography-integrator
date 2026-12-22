@@ -43,6 +43,10 @@
         integrity="sha512-Y51n9mtKTVBh3Jbx5pZSJNDDMyY+yGe77DGtBPzRlgsf/YLCh13kSZ3JmfHGzYFCmOndraf0sQgfM654b7dJ3w=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
+    <!-- Default profile, filled in at build time (see demo/.env) -->
+    <meta name="demo-default-idhal" content="%VITE_DEFAULT_IDHAL%">
+    <meta name="demo-default-name" content="%VITE_DEFAULT_NAME%">
+
     <!-- DEMO SPECIFIC STYLES -->
     <link rel="stylesheet" href="./assets/css/demo-style.css">
 </head>
@@ -106,10 +110,15 @@
     <!-- HBI DEMO CONFIGURATION -->
     <script type="text/javascript">
         // The demo reads the idHAL from the URL (?idhal=...). On your own site, just write "id": "your-idhal".
-        const default_profile = { id: "arthur-gautheron", name: "Arthur Gautheron" };
-        // Also accept a pasted profile link such as https://cv.hal.science/firstname-lastname
-        const requested_id = (new URLSearchParams(window.location.search).get("idhal") ?? "")
+        // Also accept a profile link such as https://cv.hal.science/firstname-lastname
+        const clean_idhal = (value) => value
             .trim().toLowerCase().replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop();
+        const demo_meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
+        const default_profile = {
+            id: clean_idhal(demo_meta("demo-default-idhal")),
+            name: demo_meta("demo-default-name"),
+        };
+        const requested_id = clean_idhal(new URLSearchParams(window.location.search).get("idhal") ?? "");
         const demo_id = requested_id || default_profile.id;
 
         // Optional Scopus key typed by the visitor, kept in this tab only
