@@ -1,5 +1,6 @@
 import { hbi_plugin_charts_show_message } from "./charts_utils";
 import { globalHBIData } from "../../../js/hbi_common";
+import { fetchOpenAlexWork } from "../../../js/hbi_openalex";
 
 function compute_hindex(citations) {
     citations.sort((a, b) => b - a);
@@ -16,33 +17,18 @@ function compute_hindex(citations) {
     return h;
 }
 
-async function fetchCitationsPerYear(doi, debug = false) {
-    const url = `https://api.openalex.org/works/https://doi.org/${doi}`;
-
-    if (debug) {
-        console.log("[hbi-charts] citations count query openalex: ", url)
-    }
-
-    const response = await fetch(url);
-    if (!response.ok) {
-        throw new Error(`OpenAlex error: ${response.status}`);
-    }
-    const data = await response.json();
-
-    return data;
-}
-
 async function hbi_plugin_charts_process_citations(doiList, config, debug) {
-    var apiCalls = [];
-    for (var doi in doiList) {
-        if (doiList[doi]) {
-            apiCalls.push(fetchCitationsPerYear(doiList[doi], debug));
-        }
+    const results = await Promise.allSettled(doiList.filter(Boolean).map(fetchOpenAlexWork));
+
+    // A DOI unknown to OpenAlex must not hide the citations of the others
+    const works = results.filter(r => r.status === "fulfilled").map(r => r.value);
+    if (debug) {
+        console.log(`[hbi-charts] OpenAlex: ${works.length} publications found out of ${results.length} DOI`);
     }
-
-    const data = await Promise.all(apiCalls);
-
-    return data;
+    if (results.length > 0 && works.length === 0) {
+        throw results[0].reason;
+    }
+    return works;
 }
 
 export async function hbi_plugin_charts_process_publications(config, debug = true) {

@@ -87,6 +87,8 @@ To integrate a HAL bibliography into a website, you will need the researcher's H
 
 The module includes several plugins that display additional informations. See the [documentation](https://github.com/tschmoderer/hal-bibliography-integrator/wiki/Plugins) for their individual configuration. 
 
+Citations and journal impact come from [OpenAlex](https://openalex.org) by default, without any API key. To display the Scopus CiteScore instead, set `"source": "scopus"` and `"scopus": { "apiKey": "..." }` in the `artscore` plugin configuration.
+
 ### Keyword cloud
 
 ![result](./.github/img//result_wordcloud.png)

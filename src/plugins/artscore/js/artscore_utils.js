@@ -15,12 +15,16 @@ export function validate_hbi_artscore_config(hbi_config) {
     } else if (typeof hbi_config["plugins"]["artscore"] === 'undefined') {
         // 'artscore' key in configuration variable is undefined
         throw new Error("'artscore' key in hbi_config['plugins'] is not defined");
-    } else if (typeof hbi_config["plugins"]["artscore"]["scopus"] === 'undefined') {
-        // 'artscore' key in configuration variable is undefined
-        throw new Error("'scopus' key in hbi_config['plugins']['artscore'] is not defined");
-    } else if (typeof hbi_config["plugins"]["artscore"]["scopus"]["apiKey"] === 'undefined') {
-        // 'artscore' key in configuration variable is undefined
-        throw new Error("'apiKey' key in hbi_config['plugins']['artscore']['scopus'] is not defined");
+    }
+
+    // Source of the citations and of the journal impact: "openalex" (default) or "scopus"
+    const artscore = hbi_config["plugins"]["artscore"];
+    artscore["source"] = artscore["source"] ?? "openalex";
+    if (!["openalex", "scopus"].includes(artscore["source"])) {
+        throw new Error("'source' in hbi_config['plugins']['artscore'] must be 'openalex' or 'scopus'");
+    }
+    if (artscore["source"] === "scopus" && !artscore["scopus"]?.["apiKey"]) {
+        throw new Error("'apiKey' key in hbi_config['plugins']['artscore']['scopus'] is required when 'source' is 'scopus'");
     }
 
     // Set default value for the 'doit' key
