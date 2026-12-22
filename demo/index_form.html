@@ -9,7 +9,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>HAL Bibliography Integrator - Demo</title>
+    <title>HAL Bibliography Integrator - Demo - Arthur Gautheron</title>
 
     <!-- HAL BIBLIOGRAPHY INTEGRATOR DEPENDENCIES -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
@@ -55,7 +55,7 @@
         <!-- FORM TO SET HBI PARAMETERS -->
         <form>
             <label for="idhal">HAL ID</label>
-            <input type="text" id="idhal" name="idhal" size="20" required>
+            <input type="text" id="idhal" name="idhal" size="20" value="arthur-gautheron" required>
 
             <fieldset>
                 <legend>Plugins</legend>
@@ -108,14 +108,14 @@
     <!-- HBI DEMO CONFIGURATION -->
     <script type="text/javascript">
         const hal_bibliography_integrator_conf = {
-            "id": "timothee-schmoderer", // enter HAL identifier
+            "id": "arthur-gautheron", // enter HAL identifier
             // Configure documents to fetch
             "typeList": [
-                "THESE",
                 "ART",
-                "PROCEEDINGS",
+                "COMM",
+                "POSTER",
                 "UNDEFINED",
-                "COMM"
+                "THESE"
             ],
             // Configure plugins
             "plugins": {

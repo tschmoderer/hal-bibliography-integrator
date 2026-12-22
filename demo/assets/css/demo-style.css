@@ -35,3 +35,98 @@ footer {
     text-align: right;
     font-size: small;
 }
+
+[hidden] {
+    display: none !important;
+}
+
+#demo-form {
+    max-width: 26rem;
+    margin: 0 auto 1rem;
+
+    a {
+        color: #0b57d0;
+        text-decoration: underline;
+    }
+}
+
+.demo-form-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+
+    input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* 16px or more: iOS zooms in on smaller inputs */
+    input,
+    button {
+        font-size: 1rem;
+        padding: 0.6rem;
+        border: 1px solid #767676;
+        border-radius: 5px;
+    }
+
+    button {
+        background-color: #0b57d0;
+        border-color: #0b57d0;
+        color: white;
+        cursor: pointer;
+    }
+}
+
+.demo-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 1rem;
+}
+
+/* 44px touch target around a small round icon */
+#scopus-info-btn {
+    width: 44px;
+    height: 44px;
+    margin: -10px 0;
+    padding: 0;
+    border: none;
+    background: radial-gradient(circle, #0b57d0 11px, transparent 12px);
+    color: white;
+    font: italic bold 1rem serif;
+    cursor: pointer;
+}
+
+#scopus-info {
+    margin-top: 0.75rem;
+    padding: 0.25rem 1rem;
+    border: 1px solid #767676;
+    border-radius: 5px;
+    background-color: white;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: left;
+
+    ol {
+        padding-left: 1.25rem;
+    }
+}
+
+#demo-message {
+    max-width: 40rem;
+    margin: 1rem auto;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    main h2 {
+        font-size: 1.2rem;
+        padding-left: 0;
+        overflow-wrap: anywhere;
+    }
+}

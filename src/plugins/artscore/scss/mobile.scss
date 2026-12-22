@@ -1,0 +1,63 @@
+/* Small screens: the scores move below the publication, on a single line.
+   Sizes are in rem: cqh depends on the screen height and overflows on tall phones. */
+@media (max-width: $medium-screen-width) {
+    .hbi-results-table tr:has(> .artscore-container) {
+        display: flex;
+        flex-wrap: wrap;
+        border-top: none; // borders no longer collapse with the previous row
+
+        > .hbi-title {
+            flex: 1 1 100%;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .hbi-results-table td.artscore-container {
+        display: flex !important;
+        flex: 1 1 100%;
+        align-items: center;
+        gap: 1rem;
+        min-width: 0;
+        padding: 0 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .artscore-row-1 {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .artscore-quartile:empty,
+    .artscore-citations:empty {
+        display: none;
+    }
+
+    .artscore-quartile {
+        width: 2.5rem;
+    }
+
+    .artscore-q {
+        font-size: 1.1rem;
+        line-height: 2rem;
+    }
+
+    .artscore-citations {
+        font-size: 1.1rem;
+        white-space: nowrap;
+
+        i {
+            font-size: 0.7em;
+            padding-left: 0.3rem;
+        }
+    }
+
+    .artscore-row-2 {
+        flex: 0 1 auto;
+        grid-template-columns: repeat(3, auto);
+        gap: 0 0.75rem;
+        white-space: nowrap;
+    }
+}

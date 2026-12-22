@@ -37,6 +37,12 @@ function HALwordcloud(hbi_wordcloud_div, idhal, debug) {
     const wordFreq = {};
     keywords.forEach(k => wordFreq[k] ? wordFreq[k]++ : wordFreq[k] = 1);
 
+    // No keyword: nothing to draw
+    if (Object.keys(wordFreq).length === 0) {
+        document.getElementById("hbi-wordcloud-spinner").style.display = "none";
+        return;
+    }
+
     // Map keyword freq in range 1 to 10
     var max = Object.entries(wordFreq).reduce((a, b) => a[1] > b[1] ? a : b)[1]
     var min = Object.entries(wordFreq).reduce((a, b) => a[1] < b[1] ? a : b)[1]
@@ -50,7 +56,8 @@ function HALwordcloud(hbi_wordcloud_div, idhal, debug) {
     for (let i = 0; i < len; i++) {
         var word = Object.keys(wordFreq)[suffle[i]];
         var freq = Object.values(wordFreq)[suffle[i]];
-        var new_freq = (9 * freq + max - 10 * min) / (max - min);
+        // CSS classes only exist for integers from 1 to 10
+        var new_freq = max === min ? 5 : Math.round((9 * freq + max - 10 * min) / (max - min));
         wordcloud_container.appendChild(keywordElement(word, new_freq, idhal));
     };
 

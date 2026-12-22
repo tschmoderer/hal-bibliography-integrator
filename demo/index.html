@@ -43,6 +43,10 @@
         integrity="sha512-Y51n9mtKTVBh3Jbx5pZSJNDDMyY+yGe77DGtBPzRlgsf/YLCh13kSZ3JmfHGzYFCmOndraf0sQgfM654b7dJ3w=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
+    <!-- Default profile, filled in at build time (see demo/.env) -->
+    <meta name="demo-default-idhal" content="%VITE_DEFAULT_IDHAL%">
+    <meta name="demo-default-name" content="%VITE_DEFAULT_NAME%">
+
     <!-- DEMO SPECIFIC STYLES -->
     <link rel="stylesheet" href="./assets/css/demo-style.css">
 </head>
@@ -50,15 +54,52 @@
 <body>
     <header>
         <h1>HAL Bibliography Integrator - Demo</h1>
+        <!-- Reloads the page with ?idhal=..., so that the result can be shared -->
+        <form id="demo-form" method="get">
+            <label for="idhal">Try it with your own
+                <a href="https://doc.archives-ouvertes.fr/identifiant-auteur-idhal-cv/" target="_blank">idHAL</a></label>
+            <div class="demo-form-row">
+                <input type="text" id="idhal" name="idhal" placeholder="firstname-lastname" required
+                    autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
+                <button type="submit">Show</button>
+            </div>
+
+            <!-- No name attribute: the key must not end up in the page address -->
+            <div class="demo-label-row">
+                <label for="scopus-key">Scopus API key (optional)</label>
+                <button type="button" id="scopus-info-btn" aria-label="How to get a Scopus API key"
+                    aria-expanded="false" aria-controls="scopus-info">i</button>
+            </div>
+            <div id="scopus-info" hidden>
+                <p>Without a key, the journal impact comes from OpenAlex (Cites/doc). With a key, the demo shows the
+                    Scopus CiteScore instead.</p>
+                <ol>
+                    <li>Open the <a href="https://dev.elsevier.com/" target="_blank" rel="noopener">Elsevier Developer
+                            Portal</a> and choose "I want an API Key".</li>
+                    <li>Sign in, or create a free account with your institutional email.</li>
+                    <li>Choose "Create API Key", enter a label and your website, then read and accept the terms.</li>
+                    <li>Copy the key, paste it here and press Show.</li>
+                </ol>
+                <p>If CiteScore does not appear, Scopus refused the request: try from your institution's network, because
+                    access often depends on it.</p>
+                <p>The key stays in this browser tab, is sent only to Elsevier and is never added to the page address.
+                    Clear the field and press Show to remove it.</p>
+            </div>
+            <div class="demo-form-row">
+                <input type="password" id="scopus-key" placeholder="Paste your key" autocomplete="off"
+                    autocapitalize="none" autocorrect="off" spellcheck="false">
+            </div>
+        </form>
+        <p id="demo-message" role="status" hidden></p>
     </header>
 
-    <main>
+    <main id="demo-results">
         <!-- MAIN SECTION TO DISPLAY HBI RESULTS -->
-        <h2>Keyword cloud of Timothée Schmoderer</h2>
+        <h2>Keyword cloud of <span class="demo-name"></span></h2>
         <div id="hbi-plugin-wordcloud"></div>
-        <h2>Publications of Timothée Schmoderer</h2>
+        <h2>Publications of <span class="demo-name"></span></h2>
         <div id="hal-bibliography-integrator"></div>
-        <h2>Statistics of Timothée Schmoderer</h2>
+        <h2>Statistics of <span class="demo-name"></span></h2>
         <div id="hbi-plugin-charts"></div>
     </main>
 
@@ -68,15 +109,39 @@
 
     <!-- HBI DEMO CONFIGURATION -->
     <script type="text/javascript">
+        // The demo reads the idHAL from the URL (?idhal=...). On your own site, just write "id": "your-idhal".
+        // Also accept a profile link such as https://cv.hal.science/firstname-lastname
+        const clean_idhal = (value) => value
+            .trim().toLowerCase().replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop();
+        const demo_meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
+        const default_profile = {
+            id: clean_idhal(demo_meta("demo-default-idhal")),
+            name: demo_meta("demo-default-name"),
+        };
+        const requested_id = clean_idhal(new URLSearchParams(window.location.search).get("idhal") ?? "");
+        const demo_id = requested_id || default_profile.id;
+
+        // Optional Scopus key typed by the visitor, kept in this tab only
+        let demo_scopus_key = "";
+        try {
+            demo_scopus_key = sessionStorage.getItem("demo-scopus-key") ?? "";
+        } catch (e) { /* storage disabled: the demo runs without key */ }
+
         const hal_bibliography_integrator_conf = {
-            "id": "timothee-schmoderer", // enter HAL identifier
+            "id": demo_id, // enter HAL identifier
             // Configure documents to fetch
             "typeList": [
-                "THESE",
                 "ART",
+                "COMM",
+                "POSTER",
                 "PROCEEDINGS",
+                "OUV",
+                "COUV",
                 "UNDEFINED",
-                "COMM"
+                "THESE",
+                "PATENT",
+                "SOFTWARE",
+                "LECTURE"
             ],
             "doit": true, // trigger
             "debug": false, // enable logs
@@ -85,13 +150,10 @@
             "plugins": {
                 // article score plugin configuration 
                 "artscore": {
-                    "scimago": {
-                        "Systems & Control Letters": "Systems and Control Letters",
-                        "ESAIM: Control, Optimisation and Calculus of Variations": "ESAIM - Control, Optimisation and Calculus of Variations",
-                    },
-                    "semantic": {},
+                    "scimago": {}, // optional: "HAL title": "Scimago title"
+                    "source": demo_scopus_key ? "scopus" : "openalex", // journal impact: "openalex" (default, no key) or "scopus"
                     "scopus": {
-                        "apiKey": "ba28b7b16741bdbc327b34c7b8a8ee24",
+                        "apiKey": demo_scopus_key, // only needed when "source" is "scopus"
                     },
                     "doit": true,
                     "debug": false,
@@ -126,17 +188,68 @@
         import { hbi_plugin_artscore_start } from '../src/plugins/artscore/js/main.js'
         import { hbi_plugin_charts_start } from '../src/plugins/charts/js/main.js'
 
-        // HBI MAIN MODULE
-        hbi_start(hal_bibliography_integrator_conf);
+        import { globalHBIData } from '../src/js/hbi_common.js'
 
-        // HBI WORDCLOUD PLUGIN
-        hbi_plugin_wordcloud_start(hal_bibliography_integrator_conf);
+        // DEMO ONLY: form, titles and messages
+        const demo_results = document.getElementById("demo-results");
+        const demo_message = document.getElementById("demo-message");
 
-        // HBI ARTSCORE PLUGIN
-        hbi_plugin_artscore_start(hal_bibliography_integrator_conf);
+        function demo_show_message(text) {
+            demo_results.hidden = true;
+            demo_message.textContent = text;
+            demo_message.hidden = false;
+        }
 
-        // HBI CHARTS PLUGIN
-        hbi_plugin_charts_start(hal_bibliography_integrator_conf);
+        document.getElementById("idhal").value = demo_id;
+
+        const scopus_input = document.getElementById("scopus-key");
+        scopus_input.value = demo_scopus_key;
+        document.getElementById("demo-form").addEventListener("submit", () => {
+            try {
+                sessionStorage.setItem("demo-scopus-key", scopus_input.value.trim());
+            } catch (e) {
+                console.warn("The Scopus key cannot be kept: browser storage is disabled.");
+            }
+        });
+
+        const scopus_info = document.getElementById("scopus-info");
+        const scopus_info_btn = document.getElementById("scopus-info-btn");
+        scopus_info_btn.addEventListener("click", () => {
+            scopus_info.hidden = !scopus_info.hidden;
+            scopus_info_btn.setAttribute("aria-expanded", String(!scopus_info.hidden));
+        });
+        document.querySelectorAll(".demo-name").forEach((span) => {
+            span.textContent = demo_id === default_profile.id ? default_profile.name : demo_id;
+        });
+
+        document.addEventListener("hbiMainDone", () => {
+            const lists = Object.entries(globalHBIData);
+            if (lists.length === 0) {
+                demo_show_message("HAL could not be reached. Please try again later.");
+            } else if (lists.every(([, publications]) => publications.length === 0)) {
+                demo_show_message(`No publication found on HAL for "${demo_id}". Check the idHAL: it is the last part of your profile address, https://cv.hal.science/your-idhal.`);
+            }
+            // Hide the document types this researcher does not have
+            for (const [type, publications] of lists) {
+                document.getElementById(`hbi-${type}`).hidden = publications.length === 0;
+            }
+        });
+
+        if (/^[\p{L}\d._-]+$/u.test(demo_id)) {
+            // HBI MAIN MODULE
+            hbi_start(hal_bibliography_integrator_conf);
+
+            // HBI WORDCLOUD PLUGIN
+            hbi_plugin_wordcloud_start(hal_bibliography_integrator_conf);
+
+            // HBI ARTSCORE PLUGIN
+            hbi_plugin_artscore_start(hal_bibliography_integrator_conf);
+
+            // HBI CHARTS PLUGIN
+            hbi_plugin_charts_start(hal_bibliography_integrator_conf);
+        } else {
+            demo_show_message("This is not a valid idHAL. It looks like firstname-lastname.");
+        }
     </script>
 </body>
 

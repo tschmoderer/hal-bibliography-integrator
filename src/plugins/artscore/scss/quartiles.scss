@@ -23,10 +23,3 @@
 .artscore-q-4 {
     background-color: #dd5a4e !important;
 }
-
-@media (max-width: $small-screen-width) {
-    .artscore-q {
-        aspect-ratio: 1;
-        font-size: 5cqh;
-    }
-}

@@ -1,7 +1,7 @@
 
 /* Display scheme
 Q1  | Citations
-hindex | CiteScore | SJR 
+hindex | SJR | 2-year mean citedness (or CiteScore) 
 */
 const ids = [
     'artscoreContainer',
@@ -113,15 +113,17 @@ export function display_artscore(row, artData, debug = false) {
         // Scimago URL
         var url = "https://www.scimagojr.com/journalsearch.php?q=" + artData["scimago"]["url"] + "&tip=sid&clean=0";
 
-        // Quartile
+        // Quartile: first category that has one (some have none in scimago)
+        const categories = artData["scimago"]["categories"];
+        const [category, quartile] = categories.find(c => c[1] !== "") ?? [categories[0][0], ""];
         var tmp = document.createElement("a");
         tmp.href = url;
         tmp.target = "_blank";
-        tmp.innerText = artData["scimago"]["categories"][0][1];
+        tmp.innerText = quartile || "–";
 
         // style
         tmp.classList.add("artscore-q");
-        switch (artData["scimago"]["categories"][0][1]) {
+        switch (quartile) {
             case "Q2":
                 tmp.classList.add('artscore-q-2');
                 break;
@@ -131,12 +133,13 @@ export function display_artscore(row, artData, debug = false) {
             case "Q4":
                 tmp.classList.add('artscore-q-4');
                 break;
-            default:
+            case "Q1":
                 tmp.classList.add('artscore-q-1');
+                break;
         }
 
         itm1.appendChild(tmp);
-        itm1.title = artData["scimago"]["categories"][0][0];
+        itm1.title = category;
 
         // H-index
         col.querySelector("#artscoreHIndexLegend").innerHTML = "<a href='" + url + "&tip=sid&clean=0' target='_blank'>h-index</a>";
@@ -149,20 +152,21 @@ export function display_artscore(row, artData, debug = false) {
     }
 
     // Citation
-    if (artData["semantic"]["success"]) {
-        //col.querySelector("#artscoreCiteScoreLegend").innerText = "";
-        if (artData["semantic"]["citations"] < 2) {
-            col.querySelector("#artscoreCitations").title = artData["semantic"]["citations"] + " citation";
-        } else {
-            col.querySelector("#artscoreCitations").title = artData["semantic"]["citations"] + " citations";
-        }
-        col.querySelector("#artscoreCitations").innerHTML = "<a href='" + artData["semantic"]["url"] + "' target='_blank'>" + artData["semantic"]["citations"] + '<i class="fa-solid fa-quote-right"></i>' + "</a>";
+    if (artData["citations"]["success"]) {
+        const { nb, url, source } = artData["citations"];
+        const itm2 = col.querySelector("#artscoreCitations");
+        itm2.title = `${nb} citation${nb < 2 ? "" : "s"} (${source})`;
+        itm2.innerHTML = "<a href='" + url + "' target='_blank'>" + nb + '<i class="fa-solid fa-quote-right"></i>' + "</a>";
     }
 
-    // Cite score
-    if (artData["scopus"]["success"]) {
-        col.querySelector("#artscoreCiteScoreLegend").innerHTML = "<a href='" + artData["scopus"]["url"] + "' target='_blank'>CiteScore</a>";
-        col.querySelector("#artscoreCiteScoreItem").innerHTML = "<a href='" + artData["scopus"]["url"] + "' target='_blank'>" + artData["scopus"]["score"] + "</a>";
+    // Journal impact: OpenAlex 2-year mean citedness or Scopus CiteScore
+    if (artData["journal"]["success"]) {
+        const { label, title, score, url } = artData["journal"];
+        const legend = col.querySelector("#artscoreCiteScoreLegend");
+        const item = col.querySelector("#artscoreCiteScoreItem");
+        legend.innerHTML = "<a href='" + url + "' target='_blank'>" + label + "</a>";
+        item.innerHTML = "<a href='" + url + "' target='_blank'>" + score + "</a>";
+        legend.title = item.title = title;
     }
 
     row.appendChild(col);
