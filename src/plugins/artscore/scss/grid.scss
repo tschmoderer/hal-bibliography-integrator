@@ -63,31 +63,3 @@
 .artscore-sjr-item {
     grid-area: artscore-sjr-item;
 }
-
-@media (max-width: $small-screen-width) {
-    .artscore-container {
-        min-width: 50px;
-    }
-
-    .artscore-row-1 {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr 1fr;
-        row-gap: 1em;
-        grid-template-areas:
-            "artscore-quartile"
-            "artscore-citations";
-    }
-
-    .artscore-citations {
-        grid-area: artscore-citations;
-    }
-
-    .artscore-quartile {
-        grid-area: artscore-quartile;
-    }
-
-
-    .artscore-row-2 {
-        display: none;
-    }
-}

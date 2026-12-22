@@ -2,6 +2,7 @@ import '../scss/main.scss'
 
 import { HBI_CHARTS_SHOW_OPTIONS, validate_hbi_charts_config, hbi_plugin_charts_name } from "./charts_utils";
 import { create_spinner } from "../../../js/hbi_common";
+import { set_openalex_config } from "../../../js/hbi_openalex";
 
 import { hbi_plugin_charts_render_all } from './charts_render';
 import { hbi_plugin_charts_show_message } from './charts_utils';
@@ -64,6 +65,8 @@ export function hbi_plugin_charts_start(hbi_config) {
     console.log("HBI CHARTS PLUGIN INFO: config");
     console.log(hbi_config["plugins"]["charts"]);
   }
+
+  set_openalex_config(hbi_config);
 
   // Quand l’événement hbiMainDone est envoyé, on déclenche la création des graphiques
   document.addEventListener("hbiMainDone", () => {

@@ -4,6 +4,7 @@ import { get_artdata } from './getData';
 import { display_artscore } from './displayData';
 import { validate_hbi_artscore_config } from './artscore_utils';
 import { globalHBIData } from '../../../js/hbi_common';
+import { set_openalex_config } from '../../../js/hbi_openalex';
 
 function add_artscore(data, config, debug = false) {
   // On récupère la ligne du tableau qui contient les données à annoter
@@ -59,6 +60,8 @@ export function hbi_plugin_artscore_start(hbi_config) {
     console.log("HBI ARTSCORE PLUGIN INFO: config");
     console.log(hbi_config["plugins"]["artscore"]);
   }
+
+  set_openalex_config(hbi_config);
 
   // Quand l’événement hbiArticleDone est envoyé, on déclenche la création des infos du plugin 
   document.addEventListener("hbiArticleDone", () => {
