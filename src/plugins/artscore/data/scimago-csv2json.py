@@ -1,4 +1,5 @@
 import csv
+import re
 import sys
 import json
 
@@ -26,7 +27,6 @@ if __name__ == "__main__":
         'Country', 
         'Region', 
         'Coverage', 
-        'Issn', 
         'Total Docs. (2022)', 
         'Total Docs. (3years)',
         'Total Refs.',
@@ -59,12 +59,9 @@ if __name__ == "__main__":
         tmpsp = tmp.split(";")
         for s in tmpsp: 
             s = s.strip()
-            new_s = s.rsplit(' ', 1)
-            cat = new_s[0]
-            if len(new_s) == 1: 
-                qua = ""
-            else:
-                qua = new_s[1].replace('(','').replace(')','')
+            # "Oncology (Q1)" -> ["Oncology", "Q1"]; some categories have no quartile
+            m = re.match(r'^(.*) \((Q[1-4])\)$', s)
+            cat, qua = m.groups() if m else (s, "")
             data[d]["Categories"].append([cat, qua])
 
     # add scimago year as the "0" key 

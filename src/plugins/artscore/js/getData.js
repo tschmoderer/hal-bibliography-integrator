@@ -46,7 +46,7 @@ export async function get_artdata(articleData, config, debug = false) {
     // journal, quota...) no longer hides the Semantic Scholar citations.
     const [scopus, scimago, semantic] = await Promise.allSettled([
         fetchJournalData(journal_issn, config, debug),
-        fetchJournalQuartile(articleData["journalTitle_s"], config, debug),
+        fetchJournalQuartile(articleData["journalTitle_s"], [articleData["journalIssn_s"], articleData["journalEissn_s"]], config, debug),
         fetchArticleData(articleData["doiId_s"], config, debug),
     ]);
 
